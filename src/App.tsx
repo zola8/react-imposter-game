@@ -2,6 +2,11 @@ import { useState } from 'react';
 import { ChatInput } from './components/chat/ChatInput';
 import { ChatWindow } from './components/chat/ChatWindow';
 import { Header } from './components/layout/Header';
+import { AccuseModal } from './components/modals/AccuseModal';
+import {
+  GameOverModal,
+  type GameOverResult,
+} from './components/modals/GameOverModal';
 import { useTheme } from './hooks/useTheme';
 import type { CharacterInfo, ChatMessage, Difficulty, GamePhase } from './types/game';
 import { LobbyView } from './views/LobbyView';
@@ -10,22 +15,26 @@ const SAMPLE_CHARACTERS: CharacterInfo[] = [
   {
     name: 'Elena',
     role: 'Systems Lead',
-    opening_statement: 'I was running diagnostics in Lab B from 01:50 until the lights flickered.',
+    opening_statement:
+      'I was running diagnostics in Lab B from 01:50 until the lights flickered.',
   },
   {
     name: 'Marcus',
     role: 'Security',
-    opening_statement: 'Corridor cameras were offline, so I stayed by the main elevator.',
+    opening_statement:
+      'Corridor cameras were offline, so I stayed by the main elevator.',
   },
   {
     name: 'Devon',
     role: 'Engineer',
-    opening_statement: 'I was asleep in the crew quarters when the alarm tripped.',
+    opening_statement:
+      'I was asleep in the crew quarters when the alarm tripped.',
   },
   {
     name: 'Sora',
     role: 'Analyst',
-    opening_statement: 'I stayed at the terminal reviewing telemetry logs.',
+    opening_statement:
+      'I stayed at the terminal reviewing telemetry logs.',
   },
 ];
 
@@ -53,14 +62,21 @@ export default function App() {
   const [selectedAddressee, setSelectedAddressee] = useState<string | null>(null);
   const [questionsLeft, setQuestionsLeft] = useState(10);
 
+  const [isAccuseOpen, setIsAccuseOpen] = useState(false);
+  const [gameOverResult, setGameOverResult] = useState<GameOverResult | null>(null);
+
   const handleStartGame = () => {
     setMessages(INITIAL_MESSAGES);
     setSelectedAddressee(null);
     setQuestionsLeft(10);
+    setIsAccuseOpen(false);
+    setGameOverResult(null);
     setPhase('playing');
   };
 
   const handleReturnToLobby = () => {
+    setIsAccuseOpen(false);
+    setGameOverResult(null);
     setPhase('lobby');
   };
 
@@ -75,6 +91,22 @@ export default function App() {
     setQuestionsLeft((prev) => Math.max(0, prev - 1));
   };
 
+  const handleConfirmAccuse = (accusedName: string) => {
+    // Placeholder until Step 7 connects POST /api/game/:id/accuse
+    const actualImposter = 'Marcus';
+    const correct = accusedName === actualImposter;
+
+    setIsAccuseOpen(false);
+    setGameOverResult({
+      correct,
+      accused: accusedName,
+      imposter: actualImposter,
+      summary:
+        'Marcus claimed the corridor cameras were offline, but the maintenance log showed they were manually disabled from the security desk.',
+    });
+    setPhase('game_over');
+  };
+
   return (
     <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900 transition-colors dark:bg-slate-950 dark:text-slate-100">
       <Header
@@ -82,7 +114,7 @@ export default function App() {
         theme={theme}
         onToggleTheme={toggleTheme}
         questionsLeft={phase === 'playing' ? questionsLeft : undefined}
-        onOpenAccuse={() => alert('Accuse modal coming in Step 6')}
+        onOpenAccuse={() => setIsAccuseOpen(true)}
         onReturnToLobby={handleReturnToLobby}
       />
 
@@ -94,7 +126,7 @@ export default function App() {
         />
       )}
 
-      {phase === 'playing' && (
+      {(phase === 'playing' || phase === 'game_over') && (
         <main className="flex h-[calc(100vh-3.5rem)] flex-col">
           <ChatWindow messages={messages} />
           <ChatInput
@@ -103,9 +135,23 @@ export default function App() {
             onSelectAddressee={setSelectedAddressee}
             onSendQuestion={handleSendQuestion}
             questionsLeft={questionsLeft}
+            disabled={phase === 'game_over'}
           />
         </main>
       )}
+
+      <AccuseModal
+        isOpen={isAccuseOpen}
+        characters={SAMPLE_CHARACTERS}
+        onClose={() => setIsAccuseOpen(false)}
+        onConfirmAccuse={handleConfirmAccuse}
+      />
+
+      <GameOverModal
+        isOpen={phase === 'game_over'}
+        result={gameOverResult}
+        onPlayAgain={handleReturnToLobby}
+      />
     </div>
   );
 }
