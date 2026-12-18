@@ -67,12 +67,14 @@ export default function App() {
 
   const [isAccuseOpen, setIsAccuseOpen] = useState(false);
   const [gameOverResult, setGameOverResult] = useState<GameOverResult | null>(null);
+  const [isGameOverOpen, setIsGameOverOpen] = useState(false);
 
   const handleStartGame = async () => {
     setIsStarting(true);
     setLobbyError(null);
     setChatError(null);
     setAccuseError(null);
+    setIsGameOverOpen(false)
 
     try {
       const started = await gameApi.startGame({
@@ -100,6 +102,7 @@ export default function App() {
     setAccuseError(null);
     setGameId(null);
     setPhase('lobby');
+    setIsGameOverOpen(false)
   };
 
   const handleSendQuestion = async (
@@ -178,6 +181,7 @@ export default function App() {
         summary: verdict.explanation,
       });
       setPhase('game_over');
+      setIsGameOverOpen(true);
     } catch (error) {
       setAccuseError(getErrorMessage(error, 'Failed to submit accusation.'));
     } finally {
@@ -255,8 +259,9 @@ export default function App() {
       />
 
       <GameOverModal
-        isOpen={phase === 'game_over'}
+        isOpen={phase === 'game_over' && isGameOverOpen}
         result={gameOverResult}
+        onReturnToConversation={() => setIsGameOverOpen(false)}
         onPlayAgain={handleReturnToLobby}
       />
     </div>

@@ -1,4 +1,4 @@
-import { CheckCircle2, RotateCcw, XCircle } from 'lucide-react';
+import { CheckCircle2, MessageSquareText, RotateCcw, X, XCircle } from 'lucide-react';
 
 export interface GameOverResult {
   correct: boolean;
@@ -10,12 +10,14 @@ export interface GameOverResult {
 interface GameOverModalProps {
   isOpen: boolean;
   result: GameOverResult | null;
+  onReturnToConversation: () => void;
   onPlayAgain: () => void;
 }
 
 export function GameOverModal({
   isOpen,
   result,
+  onReturnToConversation,
   onPlayAgain,
 }: GameOverModalProps) {
   if (!isOpen || !result) return null;
@@ -27,7 +29,16 @@ export function GameOverModal({
       aria-labelledby="gameover-modal-title"
       className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs"
     >
-      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-xl dark:border-slate-800 dark:bg-slate-900">
+      <div className="relative w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-xl dark:border-slate-800 dark:bg-slate-900">
+        <button
+          type="button"
+          onClick={onReturnToConversation}
+          aria-label="Return to conversation"
+          className="absolute top-4 right-4 rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+        >
+          <X className="h-4 w-4" />
+        </button>
+
         {/* Status Icon */}
         <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl">
           {result.correct ? (
@@ -78,14 +89,25 @@ export function GameOverModal({
           </div>
         )}
 
-        <button
-          type="button"
-          onClick={onPlayAgain}
-          className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-rose-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-rose-700"
-        >
-          <RotateCcw className="h-4 w-4" />
-          <span>Play Again</span>
-        </button>
+        <div className="mt-6 flex flex-col gap-2 sm:flex-row">
+          <button
+            type="button"
+            onClick={onReturnToConversation}
+            className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+          >
+            <MessageSquareText className="h-4 w-4" />
+            <span>Return to Conversation</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onPlayAgain}
+            className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-rose-600 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-rose-700"
+          >
+            <RotateCcw className="h-4 w-4" />
+            <span>Play Again</span>
+          </button>
+        </div>
       </div>
     </div>
   );
