@@ -114,11 +114,7 @@ export function LobbyView({
         )}
 
         {/* Start Action */}
-        <div className="flex flex-col-reverse gap-3 border-t border-slate-100 pt-5 dark:border-slate-800 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-xs text-slate-500 dark:text-slate-400">
-            Tip: Leave no target selected to ask the whole room at once.
-          </p>
-
+        <div className="flex flex-col-reverse gap-3 border-t border-slate-100 pt-5 dark:border-slate-800 sm:flex-row sm:items-center sm:justify-end">
           <button
             type="button"
             onClick={onStartGame}

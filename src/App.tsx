@@ -1,8 +1,45 @@
 import { useState } from 'react';
+import { ChatWindow } from './components/chat/ChatWindow';
 import { Header } from './components/layout/Header';
 import { useTheme } from './hooks/useTheme';
-import type { Difficulty, GamePhase } from './types/game';
+import type { ChatMessage, Difficulty, GamePhase } from './types/game';
 import { LobbyView } from './views/LobbyView';
+
+const SAMPLE_MESSAGES: ChatMessage[] = [
+  {
+    id: 'scene-1',
+    kind: 'scene',
+    content:
+      'Power to the research bay cut out at 02:14. Four staff members were on duty, and one of them wiped the access logs.',
+  },
+  {
+    id: 'opening-1',
+    kind: 'opening',
+    characterName: 'Elena',
+    role: 'Systems Lead',
+    content: 'I was running diagnostics in Lab B from 01:50 until the lights flickered.',
+  },
+  {
+    id: 'opening-2',
+    kind: 'opening',
+    characterName: 'Marcus',
+    role: 'Security',
+    content: 'Corridor cameras were offline, so I stayed by the main elevator.',
+  },
+  {
+    id: 'player-1',
+    kind: 'player',
+    addressee: 'Elena',
+    content: 'Did anyone else see you in Lab B?',
+  },
+  {
+    id: 'reply-1',
+    kind: 'reply',
+    characterName: 'Elena',
+    role: 'Systems Lead',
+    content: 'No, everyone else was already in the briefing room.',
+  },
+];
 
 export default function App() {
   const { theme, toggleTheme } = useTheme();
@@ -10,7 +47,6 @@ export default function App() {
   const [difficulty, setDifficulty] = useState<Difficulty>('normal');
 
   const handleStartGame = () => {
-    // Placeholder until we build the chat view & connect /api/game/start
     setPhase('playing');
   };
 
@@ -19,7 +55,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 transition-colors dark:bg-slate-950 dark:text-slate-100">
+    <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900 transition-colors dark:bg-slate-950 dark:text-slate-100">
       <Header
         phase={phase}
         theme={theme}
@@ -38,15 +74,8 @@ export default function App() {
       )}
 
       {phase === 'playing' && (
-        <main className="mx-auto flex min-h-[calc(100vh-3.5rem)] w-full max-w-3xl flex-col items-center justify-center px-4 text-center">
-          <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 dark:border-slate-700 dark:bg-slate-900">
-            <p className="text-sm font-medium text-slate-700 dark:text-slate-200">
-              Game started on <span className="capitalize font-semibold">{difficulty}</span> difficulty.
-            </p>
-            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-              Notice the header now shows Questions Left, Accuse, and &quot;New Game / Lobby&quot; in the menu.
-            </p>
-          </div>
+        <main className="flex h-[calc(100vh-3.5rem)] flex-col">
+          <ChatWindow messages={SAMPLE_MESSAGES} />
         </main>
       )}
     </div>

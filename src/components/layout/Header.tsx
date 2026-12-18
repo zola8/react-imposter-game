@@ -1,4 +1,4 @@
-import { Gavel, Menu, Moon, RotateCcw, ShieldAlert, Sun } from 'lucide-react';
+import { Gavel, Menu, Moon, RotateCcw, Sun } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { Theme } from '../../hooks/useTheme';
 import type { GamePhase } from '../../types/game';
@@ -46,7 +46,7 @@ export function Header({
         {/* Brand / Title */}
         <div className="flex items-center gap-2 min-w-0">
           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-rose-600 text-white">
-            <ShieldAlert className="h-4 w-4" />
+            <img src="favicon.png" alt="Game icon" className="rounded-lg" />
           </div>
           <span className="truncate text-sm font-semibold tracking-tight text-slate-900 dark:text-slate-100 sm:text-base">
             Who&apos;s the Imposter?
